@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWIPPS | Vos Repas Favoris Livrés en un Swipp</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. CHARTE GRAPHIQUE & VARIABLES
+           ========================================================================== */
+        :root {
+            --primary: #ff4757;          /* Rouge Gourmand / Appétissant */
+            --primary-glow: rgba(255, 71, 87, 0.35);
+            --secondary: #ffa502;        /* Jaune / Orange Chaud */
+            --bg-dark: #0d0f12;          /* Fond Sombre Ultra Moderne */
+            --card-bg: rgba(22, 27, 34, 0.8);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .svg-icon {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+            vertical-align: middle;
+        }
+
+        /* ==========================================================================
+           2. NAVIGATION & BADGE PANIER
+           ========================================================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.2rem 2rem;
+            background: rgba(13, 15, 18, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-sub);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .cart-btn-trigger {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px var(--primary-glow);
+            transition: transform 0.3s ease;
+        }
+
+        .cart-btn-trigger:hover {
+            transform: scale(1.05);
+        }
+
+        .cart-count {
+            background: #fff;
+            color: #000;
+            font-size: 0.8rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==========================================================================
+           3. BANNIÈRE HERO
+           ========================================================================== */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            padding: 8rem 2rem 4rem;
+            background: radial-gradient(circle at 70% 30%, rgba(255, 71, 87, 0.15) 0%, transparent 60%);
+        }
+
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(255, 165, 2, 0.15);
+            border: 1px solid rgba(255, 165, 2, 0.3);
+            border-radius: 30px;
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 3.8rem;
+            line-height: 1.1;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-desc {
+            font-size: 1.15rem;
+            color: var(--text-sub);
+            margin-bottom: 2.5rem;
+            max-width: 520px;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 1rem 2.2rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #fff;
+            font-weight: 700;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 10px 25px var(--primary-glow);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255, 71, 87, 0.5);
+        }
+
+        .hero-img-wrap {
+            position: relative;
+            text-align: center;
+        }
+
+        .hero-img-wrap img {
+            width: 100%;
+            max-width: 450px;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--card-border);
+            animation: floatImg 4s ease-in-out infinite;
+        }
+
+        @keyframes floatImg {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        /* ==========================================================================
+   OPTIMISATIONS MOBILE SUR MESURE (MEDIA QUERIES)
+   ========================================================================== */
+
+/* Ajustements pour Tablettes et Smartphones */
+@media (max-width: 768px) {
+    header {
+        padding: 0.8rem 1rem;
+    }
+
+    .nav-container {
+        gap: 10px;
+    }
+
+    .logo {
+        font-size: 1.4rem;
+    }
+
+    /* Le panier prend une forme plus compacte sur mobile */
+    .cart-btn-trigger {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    /* Cacher les liens de nav texte sur mobile pour laisser la place au logo + panier */
+    .nav-links {
+        display: none; 
+    }
+
+    /* Section Hero */
+    .hero {
+        padding: 6rem 1rem 3rem;
+        min-height: auto;
+    }
+
+    .hero-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2.5rem;
+    }
+
+    .hero-title {
+        font-size: 2.2rem; /* Taille de police réduite pour petits écrans */
+    }
+
+    .hero-desc {
+        font-size: 1rem;
+        margin: 0 auto 1.8rem;
+    }
+
+    .hero-img-wrap img {
+        max-width: 280px; /* Taille d'image ajustée sur téléphone */
+    }
+
+    /* Onglets de catégories défilables horizontalement */
+    .category-tabs {
+        justify-content: flex-start;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.85rem;
+        flex-shrink: 0; /* Empêche les boutons de s'écraser */
+    }
+
+    /* Tiroir du panier ajusté à la largeur de l'écran mobile */
+    .cart-drawer {
+        width: 100%;
+        max-width: 100%;
+        right: -100%;
+        padding: 1.5rem 1rem;
+    }
+
+    /* Pop-up modale adaptée au téléphone */
+    .custom-modal {
+        padding: 2rem 1.2rem;
+        width: 95%;
+    }
+}
+
+        /* ==========================================================================
+           4. MENU FILTRABLE PAR ONGLETS
+           ========================================================================== */
+        .menu-section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-sub);
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px var(--primary-glow);
+        }
+
+        .dishes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .dish-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .dish-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+        }
+
+        .dish-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .dish-info {
+            padding: 1.5rem;
+        }
+
+        .dish-title {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .dish-desc {
+            color: var(--text-sub);
+            font-size: 0.88rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .dish-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .dish-price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--secondary);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .add-cart-btn {
+            background: rgba(255, 71, 87, 0.15);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .add-cart-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ==========================================================================
+           5. TIROIR DU PANIER LATÉRAL
+           ========================================================================== */
+        .cart-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .cart-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: -450px;
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            background: #12161f;
+            border-left: 1px solid var(--card-border);
+            z-index: 2001;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: right 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .cart-drawer.active {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1rem;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin: 1.5rem 0;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            border: 1px solid var(--card-border);
+        }
+
+        .cart-item-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .cart-item-price {
+            color: var(--secondary);
+            font-size: 0.88rem;
+        }
+
+        .cart-total-box {
+            border-top: 1px solid var(--card-border);
+            padding-top: 1.5rem;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px var(--primary-glow);
+        }
+
+        /* ==========================================================================
+           6. NOUVELLE POP-UP MODERNE SUR MESURE
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .custom-modal {
+            background: #161b22;
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.8);
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .custom-modal {
+            transform: scale(1);
+        }
+
+        .modal-icon-wrap {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-icon-wrap.success {
+            background: rgba(46, 213, 115, 0.15);
+            border: 1px solid rgba(46, 213, 115, 0.3);
+            color: #2ed573;
+        }
+
+        .modal-icon-wrap.warning {
+            background: rgba(255, 165, 2, 0.15);
+            border: 1px solid rgba(255, 165, 2, 0.3);
+            color: var(--secondary);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.8rem;
+            color: #fff;
+        }
+
+        .modal-message {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 0.9rem;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px var(--primary-glow);
+            transition: transform 0.2s ease;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.02);
+        }
+
+        /* FOOTER */
+        footer {
+            background: #080a0d;
+            border-top: 1px solid var(--card-border);
+            padding: 3rem 2rem 1.5rem;
+            text-align: center;
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .hero-title { font-size: 2.8rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg class="svg-icon" style="color:var(--primary); width:28px; height:28px;" viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.43 3.89 3.39 4.42V22h2.22v-8.58C10.57 12.89 12 11.12 12 9V2h-1v7zm9-7h-1.71C16.1 2 14.3 3.8 14.3 6v7h2.22v9h2.22V2z"/></svg>
+                SWIPPS<span>.</span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#menu">La Carte</a></li>
+            </ul>
+
+            <button class="cart-btn-trigger" id="open-cart">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                Panier
+                <span class="cart-count" id="cart-badge">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- BANNIÈRE HERO -->
+    <section id="accueil" class="hero">
+        <div class="hero-container">
+            <div>
+                <div class="hero-badge">⚡ Livraison Express & Recettes Savoureuses</div>
+                <h1 class="hero-title">Commandez vos repas favoris sur SWIPPS</h1>
+                <p class="hero-desc">Des ingrédients frais, des chefs passionnés et une livraison ultra-rapide directement à votre porte ou votre bureau.</p>
+                <a href="#menu" class="btn-primary">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M8.1 13.34l2.83-2.83-6.36-6.36-1.41 1.41 4.94 4.95-.71.71-3.53-3.54-1.42 1.42 3.54 3.53-.71.71-4.95-4.95-1.41 1.41 6.36 6.36 2.83-2.83zm12.02 4.24l-6.36-6.36 2.83-2.83 6.36 6.36-2.83 2.83z"/></svg>
+                    Explorer le Menu
+                </a>
+            </div>
+            <div class="hero-img-wrap">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80" alt="SWIPPS Gourmet Burger">
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION MENU DE COMMANDE -->
+    <section id="menu" class="menu-section">
+        <div class="section-header">
+            <h2>Nos Délices en Commande</h2>
+            <p style="color: var(--text-sub);">Faites votre choix parmi nos catégories spécialisées</p>
+        </div>
+
+        <div class="category-tabs">
+            <button class="tab-btn active" onclick="filterMenu('all', this)">Tous les plats</button>
+            <button class="tab-btn" onclick="filterMenu('burger', this)">Burgers</button>
+            <button class="tab-btn" onclick="filterMenu('pizza', this)">Pizzas</button>
+            <button class="tab-btn" onclick="filterMenu('boisson', this)">Boissons & Desserts</button>
+        </div>
+
+        <div class="dishes-grid" id="dishes-container">
+            <!-- PLAT 1 -->
+            <div class="dish-card" data-category="burger">
+                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Burger">
+                <div class="dish-info">
+                    <h3 class="dish-title">Burger Swipps Signature</h3>
+                    <p class="dish-desc">Double steak pur bœuf, cheddar fondu, sauce spéciale maison et frites croustillantes.</p>
+                    <div class="dish-footer">
+                        <span class="dish-price">4 500 FCFA</span>
+                        <button class="add-cart-btn" onclick="addToCart('Burger Swipps Signature', 4500)">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PLAT 2 -->
+            <div class="dish-card" data-category="pizza">
+                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Pizza">
+                <div class="dish-info">
+                    <h3 class="dish-title">Pizza Reines 4 Fromages</h3>
+                    <p class="dish-desc">Base crème fraîche, Mozzarella, Gorgonzola, Parmigiano et Chèvre miel.</p>
+                    <div class="dish-footer">
+                        <span class="dish-price">6 500 FCFA</span>
+                        <button class="add-cart-btn" onclick="addToCart('Pizza 4 Fromages', 6500)">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PLAT 3 -->
+            <div class="dish-card" data-category="burger">
+                <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Chicken Burger">
+                <div class="dish-info">
+                    <h3 class="dish-title">Crispy Chicken Swipps</h3>
+                    <p class="dish-desc">Poulet pané ultra croustillant, salade fraîche, mayonnaise fumée.</p>
+                    <div class="dish-footer">
+                        <span class="dish-price">4 000 FCFA</span>
+                        <button class="add-cart-btn" onclick="addToCart('Crispy Chicken Swipps', 4000)">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PLAT 4 -->
+            <div class="dish-card" data-category="boisson">
+                <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Cocktail">
+                <div class="dish-info">
+                    <h3 class="dish-title">Cocktail Tropical Exotic</h3>
+                    <p class="dish-desc">Jus de fruits frais pressés : Ananas, Fruit de la passion, Mangue et Menthe.</p>
+                    <div class="dish-footer">
+                        <span class="dish-price">2 000 FCFA</span>
+                        <button class="add-cart-btn" onclick="addToCart('Cocktail Tropical Exotic', 2000)">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIROIR PANIER -->
+    <div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div>
+            <div class="cart-header">
+                <h3>Votre Commande SWIPPS</h3>
+                <button class="close-cart" onclick="closeCart()">&times;</button>
+            </div>
+            <div class="cart-items-list" id="cart-items">
+                <p style="color: var(--text-sub); text-align: center; margin-top: 2rem;">Votre panier est vide.</p>
+            </div>
+        </div>
+
+        <div class="cart-total-box">
+            <div class="total-row">
+                <span>Total :</span>
+                <span id="cart-total-price" style="color:var(--secondary);">0 FCFA</span>
+            </div>
+            <button class="checkout-btn" onclick="processCheckout()">Valider la commande sur WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- STRUCTURE DE LA FENÊTRE POP-UP MODERNE -->
+    <div class="modal-overlay" id="custom-modal-overlay">
+        <div class="custom-modal">
+            <div class="modal-icon-wrap" id="modal-icon"></div>
+            <h3 class="modal-title" id="modal-title">Notification</h3>
+            <p class="modal-message" id="modal-message">Message de notification ici...</p>
+            <button class="modal-btn" onclick="closeModal()">D'accord</button>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 SWIPPS Food. Tous droits réservés. Livraison rapide & sécurisée.</p>
+    </footer>
+
+    <!-- JAVASCRIPT AVEC POP-UP DYNAMIQUE -->
+    <script>
+        let cart = [];
+
+        // 1. FONCTIONS POUR LA NOUVELLE POP-UP MODERNE
+        function showModal(title, message, type = 'success') {
+            const overlay = document.getElementById('custom-modal-overlay');
+            const iconWrap = document.getElementById('modal-icon');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+
+            modalTitle.innerText = title;
+            modalMessage.innerText = message;
+
+            if (type === 'success') {
+                iconWrap.className = 'modal-icon-wrap success';
+                iconWrap.innerHTML = '<svg class="svg-icon" style="width:36px; height:36px;" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+            } else {
+                iconWrap.className = 'modal-icon-wrap warning';
+                iconWrap.innerHTML = '<svg class="svg-icon" style="width:36px; height:36px;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>';
+            }
+
+            overlay.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal-overlay').classList.remove('active');
+        }
+
+        // 2. GESTION DU PANIER
+        function addToCart(title, price) {
+            cart.push({ title, price });
+            updateCartUI();
+            openCart();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartCountBadge = document.getElementById('cart-badge');
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalPrice = document.getElementById('cart-total-price');
+
+            cartCountBadge.innerText = cart.length;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p style="color: var(--text-sub); text-align: center; margin-top: 2rem;">Votre panier est vide.</p>';
+                cartTotalPrice.innerText = '0 FCFA';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <div class="cart-item-title">${item.title}</div>
+                            <div class="cart-item-price">${item.price.toLocaleString()} FCFA</div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" style="background:none; border:none; color:var(--primary); cursor:pointer; font-weight:bold;">Supprimer</button>
+                    </div>
+                `;
+            });
+
+            cartItemsContainer.innerHTML = html;
+            cartTotalPrice.innerText = `${total.toLocaleString()} FCFA`;
+        }
+
+        // 3. OUVERTURE / FERMETURE TIROIR PANIER
+        const cartDrawer = document.getElementById('cart-drawer');
+        const cartOverlay = document.getElementById('cart-overlay');
+        const openCartBtn = document.getElementById('open-cart');
+
+        function openCart() {
+            cartDrawer.classList.add('active');
+            cartOverlay.classList.add('active');
+        }
+
+        function closeCart() {
+            cartDrawer.classList.remove('active');
+            cartOverlay.classList.remove('active');
+        }
+
+        openCartBtn.addEventListener('click', openCart);
+
+        // 4. FILTRE PAR CATÉGORIES
+        function filterMenu(category, btn) {
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const dishes = document.querySelectorAll('.dish-card');
+            dishes.forEach(dish => {
+                if (category === 'all' || dish.getAttribute('data-category') === category) {
+                    dish.style.display = 'flex';
+                } else {
+                    dish.style.display = 'none';
+                }
+            });
+        }
+
+        // 5. VALIDATION DU PANIER AVEC POP-UP PERSONNALISÉE
+        function processCheckout() {
+            if (cart.length === 0) {
+                showModal('Panier Vide', 'Veuillez ajouter au moins un plat délicieux avant de valider votre commande.', 'warning');
+                return;
+            }
+
+            closeCart();
+            showModal('Commande Transmise !', 'Votre commande SWIPPS a été envoyée avec succès. Notre équipe de livraison vous contactera dans un instant.', 'success');
+            
+            // Reinitialisation du panier
+            cart = [];
+            updateCartUI();
+        }
+    </script>
+</body>
+</html>
