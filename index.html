@@ -839,7 +839,7 @@
         //  CONFIGURATION FIREBASE  →  REMPLACEZ LES VALEURS CI-DESSOUS
         //  (Console Firebase > Paramètres du projet > Vos applications > Config)
         // ==========================================================================
-        const firebaseConfig = {
+       const firebaseConfig = {
   apiKey: "AIzaSyDeEUCBIOj__0Z6hRGmMgT9P5Rb81KDlg8",
   authDomain: "nuruxdata-1.firebaseapp.com",
   projectId: "nuruxdata-1",
@@ -852,12 +852,42 @@
         // Nom de la collection Firestore lue par votre application locale
         const ORDERS_COLLECTION = "commandes";
 
+        const PLATS_COLLECTION = "plats"; // menu géré depuis l'onglet Paramètres de l'application
+        let currentCat = 'all';
+        const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function renderDishes(list) {
+            const box = document.getElementById('dishes-container');
+            box.innerHTML = list.length ? list.map(p => `
+            <div class="dish-card" data-category="${escH(p.categorie)}">
+                <img src="${escH(p.image)}" class="dish-img" alt="${escH(p.nom)}">
+                <div class="dish-info">
+                    <h3 class="dish-title">${escH(p.nom)}</h3>
+                    <p class="dish-desc">${escH(p.description)}</p>
+                    <div class="dish-footer">
+                        <span class="dish-price">${Number(p.prix).toLocaleString('fr-FR')} FCFA</span>
+                        <button class="add-cart-btn" data-t="${escH(p.nom)}" data-p="${Number(p.prix)}" onclick="addToCart(this.dataset.t, Number(this.dataset.p))">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                            Ajouter
+                        </button>
+                    </div>
+                </div>
+            </div>`).join('') : '<p style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:40px 0">Le menu sera bientôt disponible.</p>';
+            document.querySelectorAll('.dish-card').forEach(d => {
+                d.style.display = (currentCat === 'all' || d.dataset.category === currentCat) ? 'flex' : 'none';
+            });
+        }
+
         const firebaseReady = firebaseConfig.apiKey !== "VOTRE_API_KEY" && typeof firebase !== 'undefined';
         let db = null;
         if (firebaseReady) {
             firebase.initializeApp(firebaseConfig);
             db = firebase.firestore();
             db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+            // Menu en temps réel : tant que la collection est vide, le menu d'origine du HTML reste affiché
+            db.collection(PLATS_COLLECTION).orderBy('ordre').onSnapshot(snap => {
+                if (snap.empty) return;
+                renderDishes(snap.docs.map(d => d.data()).filter(p => p.actif !== false));
+            }, err => console.error('Menu Firebase :', err));
         }
 
         let cart = [];
@@ -951,6 +981,7 @@
 
         // 4. FILTRE PAR CATÉGORIES
         function filterMenu(category, btn) {
+            currentCat = category;
             const buttons = document.querySelectorAll('.tab-btn');
             buttons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
