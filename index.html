@@ -652,7 +652,22 @@
             .hero-title { font-size: 2.8rem; }
             .nav-links { display: none; }
         }
+
+        /* Formulaire client dans le panier */
+        .order-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .order-form input {
+            width: 100%; padding: 12px 14px; border-radius: 12px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+            color: var(--text-main); font-family: inherit; font-size: .9rem; outline: none;
+        }
+        .order-form input:focus { border-color: var(--primary); }
+        .order-form input.invalid { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-glow); }
+        .checkout-btn:disabled { opacity: .6; cursor: wait; }
     </style>
+
+    <!-- FIREBASE (SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
@@ -794,7 +809,12 @@
                 <span>Total :</span>
                 <span id="cart-total-price" style="color:var(--secondary);">0 FCFA</span>
             </div>
-            <button class="checkout-btn" onclick="processCheckout()">Valider la commande sur WhatsApp</button>
+            <div class="order-form">
+                <input type="text" id="cust-name" placeholder="Votre nom" autocomplete="name">
+                <input type="tel" id="cust-phone" placeholder="Votre téléphone" autocomplete="tel">
+                <input type="text" id="cust-address" placeholder="Adresse de livraison" autocomplete="street-address">
+            </div>
+            <button class="checkout-btn" id="checkout-btn" onclick="processCheckout()">Valider la commande</button>
         </div>
     </div>
 
@@ -815,6 +835,30 @@
 
     <!-- JAVASCRIPT AVEC POP-UP DYNAMIQUE -->
     <script>
+        // ==========================================================================
+        //  CONFIGURATION FIREBASE  →  REMPLACEZ LES VALEURS CI-DESSOUS
+        //  (Console Firebase > Paramètres du projet > Vos applications > Config)
+        // ==========================================================================
+        const firebaseConfig = {
+            apiKey: "VOTRE_API_KEY",
+            authDomain: "VOTRE_PROJET.firebaseapp.com",
+            projectId: "VOTRE_PROJECT_ID",
+            storageBucket: "VOTRE_PROJET.appspot.com",
+            messagingSenderId: "VOTRE_SENDER_ID",
+            appId: "VOTRE_APP_ID"
+        };
+
+        // Nom de la collection Firestore lue par votre application locale
+        const ORDERS_COLLECTION = "commandes";
+
+        const firebaseReady = firebaseConfig.apiKey !== "VOTRE_API_KEY" && typeof firebase !== 'undefined';
+        let db = null;
+        if (firebaseReady) {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+            db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+        }
+
         let cart = [];
 
         // 1. FONCTIONS POUR LA NOUVELLE POP-UP MODERNE
@@ -920,19 +964,76 @@
             });
         }
 
-        // 5. VALIDATION DU PANIER AVEC POP-UP PERSONNALISÉE
-        function processCheckout() {
+        // 5. VALIDATION DU PANIER → ENVOI DE LA COMMANDE À FIREBASE
+        async function processCheckout() {
             if (cart.length === 0) {
                 showModal('Panier Vide', 'Veuillez ajouter au moins un plat délicieux avant de valider votre commande.', 'warning');
                 return;
             }
 
-            closeCart();
-            showModal('Commande Transmise !', 'Votre commande SWIPPS a été envoyée avec succès. Notre équipe de livraison vous contactera dans un instant.', 'success');
-            
-            // Reinitialisation du panier
-            cart = [];
-            updateCartUI();
+            const nameEl = document.getElementById('cust-name');
+            const phoneEl = document.getElementById('cust-phone');
+            const addrEl = document.getElementById('cust-address');
+            let valid = true;
+            [nameEl, phoneEl, addrEl].forEach(el => {
+                const ok = el.value.trim().length >= (el === phoneEl ? 6 : 2);
+                el.classList.toggle('invalid', !ok);
+                if (!ok) valid = false;
+            });
+            if (!valid) {
+                showModal('Informations manquantes', 'Veuillez renseigner votre nom, votre téléphone et votre adresse de livraison.', 'warning');
+                return;
+            }
+
+            if (!firebaseReady) {
+                showModal('Configuration manquante', "La configuration Firebase n'a pas encore été renseignée dans le code source.", 'warning');
+                return;
+            }
+
+            // Regroupe les articles identiques
+            const grouped = {};
+            cart.forEach(item => {
+                if (!grouped[item.title]) grouped[item.title] = { titre: item.title, prix: item.price, quantite: 0 };
+                grouped[item.title].quantite++;
+            });
+            const articles = Object.values(grouped);
+            const total = articles.reduce((sum, a) => sum + a.prix * a.quantite, 0);
+
+            const order = {
+                numero: 'SW-' + Date.now().toString().slice(-6),
+                client: {
+                    nom: nameEl.value.trim(),
+                    telephone: phoneEl.value.trim(),
+                    adresse: addrEl.value.trim()
+                },
+                articles: articles,
+                total: total,
+                devise: 'FCFA',
+                statut: 'nouvelle',
+                source: 'site-web',
+                creeLe: firebase.firestore.FieldValue.serverTimestamp(),
+                creeLeLocal: new Date().toISOString()
+            };
+
+            const btn = document.getElementById('checkout-btn');
+            btn.disabled = true;
+            const label = btn.innerText;
+            btn.innerText = 'Envoi en cours...';
+
+            try {
+                await db.collection(ORDERS_COLLECTION).add(order);
+                closeCart();
+                showModal('Commande Transmise !', 'Votre commande ' + order.numero + ' a été envoyée avec succès. Notre équipe de livraison vous contactera dans un instant.', 'success');
+                cart = [];
+                updateCartUI();
+                nameEl.value = ''; phoneEl.value = ''; addrEl.value = '';
+            } catch (err) {
+                console.error('Erreur Firebase :', err);
+                showModal('Envoi impossible', "Votre commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.", 'warning');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = label;
+            }
         }
     </script>
 </body>
