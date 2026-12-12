@@ -909,6 +909,13 @@
         let cart = [];
 
         // 1. FONCTIONS POUR LA NOUVELLE POP-UP MODERNE
+        // Message d'information affiché à chaque ouverture du site
+        window.addEventListener('load', () => setTimeout(() => showModal(
+            'Commandes avant 13h',
+            "Les commandes doivent être passées avant 13h00.\n\nPour être livré à l'heure souhaitée, nous vous conseillons de commander 3 heures à l'avance.",
+            'warning'
+        ), 500));
+
         function showModal(title, message, type = 'success') {
             const overlay = document.getElementById('custom-modal-overlay');
             const iconWrap = document.getElementById('modal-icon');
