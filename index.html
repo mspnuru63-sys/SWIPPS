@@ -663,6 +663,15 @@
         .order-form input:focus { border-color: var(--primary); }
         .order-form input.invalid { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-glow); }
         .checkout-btn:disabled { opacity: .6; cursor: wait; }
+        .closed-banner {
+            max-width: 1200px; margin: 0 auto 1.5rem; padding: 14px 18px;
+            border-radius: 14px; font-weight: 600; text-align: center;
+            background: rgba(255, 71, 87, 0.12); border: 1px solid rgba(255, 71, 87, 0.45); color: #ff8a95;
+            white-space: pre-line;
+        }
+        .closed-banner[hidden] { display: none; }
+        body.orders-closed .add-cart-btn,
+        body.orders-closed .checkout-btn { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.6); }
     </style>
 
     <!-- FIREBASE (SDK) -->
@@ -716,6 +725,7 @@
             <h2>Nos Délices en Commande</h2>
             <p style="color: var(--text-sub);">Faites votre choix parmi nos catégories spécialisées</p>
         </div>
+        <div class="closed-banner" id="closed-banner" hidden></div>
 
         <div class="category-tabs" id="category-tabs">
             <button class="tab-btn active" onclick="filterMenu('all', this)">Tous les plats</button>
@@ -904,17 +914,59 @@
             db.collection('categories').orderBy('ordre').onSnapshot(snap => {
                 allCats = snap.docs.map(d => ({ id: d.id, nom: d.data().nom })); refreshMenu();
             }, err => console.error('Catégories Firebase :', err));
+            // Message d'information et horaires, modifiables depuis Paramètres de l'application
+            db.collection('reglages').doc('commandes').onSnapshot(doc => {
+                regl = Object.assign({}, REGL_DEF, doc.exists ? doc.data() : {});
+                reglLoaded = true; applyClosed();
+                if (pageLoaded) showWelcome();
+            }, err => { console.error('Réglages Firebase :', err); reglLoaded = true; applyClosed(); });
         }
 
         let cart = [];
 
         // 1. FONCTIONS POUR LA NOUVELLE POP-UP MODERNE
         // Message d'information affiché à chaque ouverture du site
-        window.addEventListener('load', () => setTimeout(() => showModal(
-            'Commandes avant 13h',
-            "Les commandes doivent être passées avant 13h00.\n\nPour être livré à l'heure souhaitée, nous vous conseillons de commander 3 heures à l'avance.",
-            'warning'
-        ), 500));
+        const REGL_DEF = {
+            afficherMessage: true,
+            messageTitre: 'Commandes avant 13h',
+            messageTexte: "Les commandes doivent être passées avant 13h00.\n\nPour être livré à l'heure souhaitée, nous vous conseillons de commander 3 heures à l'avance.",
+            commandesOuvertes: true, fermetureAuto: true, heureLimite: '13:00',
+            messageFerme: 'Les commandes ne sont plus disponibles pour le moment. Merci de revenir plus tard.'
+        };
+        let regl = Object.assign({}, REGL_DEF), reglLoaded = false, pageLoaded = false, welcomed = false;
+
+        function nowBzv() {
+            const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Brazzaville', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+            const g = t => parseInt(parts.find(x => x.type === t).value, 10);
+            return (g('hour') % 24) * 60 + g('minute');
+        }
+        function limitMin(h) { const a = String(h || '13:00').split(':').map(Number); return (a[0] || 0) * 60 + (a[1] || 0); }
+        function ordersClosed() {
+            return regl.commandesOuvertes === false || (regl.fermetureAuto !== false && nowBzv() >= limitMin(regl.heureLimite));
+        }
+        function showClosedModal() { showModal('Commandes indisponibles', regl.messageFerme || REGL_DEF.messageFerme, 'warning'); }
+        function applyClosed() {
+            const closed = ordersClosed();
+            document.body.classList.toggle('orders-closed', closed);
+            const b = document.getElementById('closed-banner');
+            b.hidden = !closed;
+            b.textContent = closed ? (regl.messageFerme || REGL_DEF.messageFerme) : '';
+        }
+        setInterval(applyClosed, 30000);
+
+        // Message affiché à l'ouverture du site (une seule fois), modifiable dans l'application
+        function showWelcome() {
+            if (welcomed) return; welcomed = true;
+            if (ordersClosed()) { showClosedModal(); return; }
+            if (regl.afficherMessage !== false && (regl.messageTitre || regl.messageTexte)) {
+                showModal(regl.messageTitre || 'Information', regl.messageTexte || '', 'warning');
+            }
+        }
+        window.addEventListener('load', () => {
+            pageLoaded = true; applyClosed();
+            // On attend brièvement les réglages en ligne ; sinon on utilise le message par défaut
+            setTimeout(showWelcome, reglLoaded || !firebaseReady ? 500 : 2000);
+        });
 
         function showModal(title, message, type = 'success') {
             const overlay = document.getElementById('custom-modal-overlay');
@@ -942,6 +994,7 @@
 
         // 2. GESTION DU PANIER
         function addToCart(title, price) {
+            if (ordersClosed()) { applyClosed(); showClosedModal(); return; }
             cart.push({ title, price });
             updateCartUI();
             openCart();
@@ -1021,6 +1074,7 @@
 
         // 5. VALIDATION DU PANIER → ENVOI DE LA COMMANDE À FIREBASE
         async function processCheckout() {
+            if (ordersClosed()) { applyClosed(); closeCart(); showClosedModal(); return; }
             if (cart.length === 0) {
                 showModal('Panier Vide', 'Veuillez ajouter au moins un plat délicieux avant de valider votre commande.', 'warning');
                 return;
