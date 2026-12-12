@@ -717,7 +717,7 @@
             <p style="color: var(--text-sub);">Faites votre choix parmi nos catégories spécialisées</p>
         </div>
 
-        <div class="category-tabs">
+        <div class="category-tabs" id="category-tabs">
             <button class="tab-btn active" onclick="filterMenu('all', this)">Tous les plats</button>
             <button class="tab-btn" onclick="filterMenu('burger', this)">Burgers</button>
             <button class="tab-btn" onclick="filterMenu('pizza', this)">Pizzas</button>
@@ -839,22 +839,36 @@
         //  CONFIGURATION FIREBASE  →  REMPLACEZ LES VALEURS CI-DESSOUS
         //  (Console Firebase > Paramètres du projet > Vos applications > Config)
         // ==========================================================================
-           const firebaseConfig = {
-      apiKey: "AIzaSyDeEUCBIOj__0Z6hRGmMgT9P5Rb81KDlg8",
-      authDomain: "nuruxdata-1.firebaseapp.com",
-      projectId: "nuruxdata-1",
-      storageBucket: "nuruxdata-1.firebasestorage.app",
-      messagingSenderId: "74795399735",
-      appId: "1:74795399735:web:6b31295dc60b5d63845db2",
-      measurementId: "G-D5Z1CPTSHN"
-    };
-
+            const firebaseConfig = {
+            apiKey: "AIzaSyDeEUCBIOj__0Z6hRGmMgT9P5Rb81KDlg8",
+            authDomain: "nuruxdata-1.firebaseapp.com",
+            projectId: "nuruxdata-1",
+            storageBucket: "nuruxdata-1.firebasestorage.app",
+            messagingSenderId: "74795399735",
+            appId: "1:74795399735:web:6b31295dc60b5d63845db2",
+            measurementId: "G-D5Z1CPTSHN"
+            };
         // Nom de la collection Firestore lue par votre application locale
         const ORDERS_COLLECTION = "commandes";
 
         const PLATS_COLLECTION = "plats"; // menu géré depuis l'onglet Paramètres de l'application
         let currentCat = 'all';
         const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        let allPlats = [], allCats = [];
+        const DEFAULT_CATS = [{id:'burger',nom:'Burgers'},{id:'pizza',nom:'Pizzas'},{id:'boisson',nom:'Boissons & Desserts'}];
+        // Onglets de catégories + plats : seules les catégories contenant des plats disponibles sont affichées
+        function refreshMenu() {
+            if (!allPlats.length) return; // collection vide : le menu d'origine du HTML reste affiché
+            const active = allPlats.filter(p => p.actif !== false);
+            const known = (allCats.length ? allCats : DEFAULT_CATS).slice();
+            active.forEach(p => { if (!known.some(c => c.id === p.categorie)) known.push({ id: p.categorie, nom: p.categorie }); });
+            const used = known.filter(c => active.some(p => p.categorie === c.id));
+            if (currentCat !== 'all' && !used.some(c => c.id === currentCat)) currentCat = 'all';
+            document.getElementById('category-tabs').innerHTML =
+                `<button class="tab-btn ${currentCat === 'all' ? 'active' : ''}" onclick="filterMenu('all', this)">Tous les plats</button>` +
+                used.map(c => `<button class="tab-btn ${currentCat === c.id ? 'active' : ''}" onclick="filterMenu('${escH(c.id)}', this)">${escH(c.nom)}</button>`).join('');
+            renderDishes(active);
+        }
         function renderDishes(list) {
             const box = document.getElementById('dishes-container');
             box.innerHTML = list.length ? list.map(p => `
@@ -885,9 +899,11 @@
             db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
             // Menu en temps réel : tant que la collection est vide, le menu d'origine du HTML reste affiché
             db.collection(PLATS_COLLECTION).orderBy('ordre').onSnapshot(snap => {
-                if (snap.empty) return;
-                renderDishes(snap.docs.map(d => d.data()).filter(p => p.actif !== false));
+                allPlats = snap.docs.map(d => d.data()); refreshMenu();
             }, err => console.error('Menu Firebase :', err));
+            db.collection('categories').orderBy('ordre').onSnapshot(snap => {
+                allCats = snap.docs.map(d => ({ id: d.id, nom: d.data().nom })); refreshMenu();
+            }, err => console.error('Catégories Firebase :', err));
         }
 
         let cart = [];
