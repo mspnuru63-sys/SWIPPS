@@ -663,20 +663,56 @@
         .order-form input:focus { border-color: var(--primary); }
         .order-form input.invalid { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-glow); }
         .checkout-btn:disabled { opacity: .6; cursor: wait; }
-        .closed-banner {
-            max-width: 1200px; margin: 0 auto 1.5rem; padding: 14px 18px;
-            border-radius: 14px; font-weight: 600; text-align: center;
-            background: rgba(255, 71, 87, 0.12); border: 1px solid rgba(255, 71, 87, 0.45); color: #ff8a95;
-            white-space: pre-line;
-        }
-        .closed-banner[hidden] { display: none; }
-        body.orders-closed .add-cart-btn,
-        body.orders-closed .checkout-btn { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.6); }
+
+        /* ===== Comptes clients : bouton, connexion, espace client ===== */
+        .nav-right{display:flex;align-items:center;gap:10px}
+        .acct-btn{background:rgba(255,255,255,.06);border:1px solid var(--card-border);color:var(--text-main);padding:.6rem 1.1rem;border-radius:50px;font-weight:700;font-family:inherit;font-size:.9rem;cursor:pointer;display:flex;align-items:center;gap:8px;max-width:170px}
+        .acct-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .acct-btn svg{width:18px;height:18px;fill:currentColor;flex:none}
+        .acct-btn:hover,.acct-btn.on{border-color:var(--primary)}
+        @media (max-width:768px){.nav-right{gap:6px}.acct-btn{padding:.5rem .8rem;font-size:.82rem;max-width:120px}}
+        @media (max-width:400px){.acct-btn span{display:none}.acct-btn{padding:.55rem .7rem}}
+        .auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:3500;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .3s}
+        .auth-overlay.active{opacity:1;pointer-events:auto}
+        .auth-box{background:#161b22;border:1px solid var(--card-border);border-radius:24px;padding:1.6rem 1.4rem;width:100%;max-width:420px;max-height:92vh;max-height:92dvh;overflow:auto;position:relative;box-shadow:0 25px 50px rgba(0,0,0,.8)}
+        .auth-box.space-box{max-width:560px}
+        .auth-box h3{font-size:1.3rem;margin:0 2rem .25rem 0}
+        .auth-sub{color:var(--text-sub);font-size:.85rem;margin-bottom:1rem}
+        .auth-close{position:absolute;top:10px;right:14px;background:none;border:none;color:var(--text-sub);font-size:1.9rem;line-height:1;cursor:pointer}
+        .auth-tabs{display:flex;gap:6px;background:rgba(255,255,255,.05);border-radius:50px;padding:4px;margin-bottom:1rem}
+        .auth-tabs button{flex:1;padding:.6rem .4rem;border-radius:50px;border:none;background:none;color:var(--text-sub);font-weight:700;font-family:inherit;font-size:.88rem;cursor:pointer}
+        .auth-tabs button.active{background:var(--primary);color:#fff;box-shadow:0 6px 16px var(--primary-glow)}
+        .auth-form{display:flex;flex-direction:column;gap:8px}
+        .auth-form label{font-size:.75rem;color:var(--text-sub);font-weight:600;display:flex;flex-direction:column;gap:4px}
+        .auth-form input{width:100%;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--card-border);color:var(--text-main);font-family:inherit;font-size:16px;outline:none}
+        .auth-form input:focus{border-color:var(--primary)}
+        .auth-form input:disabled{opacity:.6}
+        .auth-form input.invalid{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-glow)}
+        .auth-err{color:var(--primary);font-size:.82rem;min-height:1.2em}
+        .auth-ok{color:#2ed573;font-size:.82rem;min-height:1.2em}
+        .auth-ghost{background:rgba(255,255,255,.06)!important;box-shadow:none!important;border:1px solid var(--card-border)!important;margin-top:4px}
+        .sp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+        .sp-stat{background:rgba(255,255,255,.04);border:1px solid var(--card-border);border-radius:14px;padding:10px 12px}
+        .sp-stat span{display:block;font-size:.72rem;color:var(--text-sub)}
+        .sp-stat b{font-size:1.1rem;color:var(--secondary)}
+        .sp-order{background:rgba(255,255,255,.04);border:1px solid var(--card-border);border-left:4px solid var(--c,#ff4757);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+        .sp-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+        .sp-top b{display:block}
+        .sp-top small{color:var(--text-sub);font-size:.75rem}
+        .sp-badge{font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:50px;color:var(--c);border:1px solid var(--c);white-space:nowrap}
+        .sp-items{list-style:none;margin:.6rem 0;padding:.5rem 0;border-top:1px dashed var(--card-border);border-bottom:1px dashed var(--card-border);font-size:.86rem;display:grid;gap:4px}
+        .sp-items li{display:flex;justify-content:space-between;gap:8px}
+        .sp-items li span:last-child{color:var(--text-sub);white-space:nowrap}
+        .sp-total{display:flex;justify-content:space-between;font-weight:700}
+        .sp-total b{color:var(--secondary)}
+        .sp-empty{text-align:center;color:var(--text-sub);padding:2rem 1rem;border:1px dashed var(--card-border);border-radius:16px;font-size:.9rem}
+        .sp-empty b{display:block;color:var(--text-main);margin-bottom:4px}
     </style>
 
     <!-- FIREBASE (SDK) -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 </head>
 <body>
 
@@ -693,11 +729,14 @@
                 <li><a href="#menu">La Carte</a></li>
             </ul>
 
-            <button class="cart-btn-trigger" id="open-cart">
+            <div class="nav-right">
+                <button class="acct-btn" id="acct-btn" onclick="onAcctClick()" aria-label="Mon compte"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg><span id="acct-label">Connexion</span></button>
+                <button class="cart-btn-trigger" id="open-cart">
                 <svg class="svg-icon" viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
                 Panier
                 <span class="cart-count" id="cart-badge">0</span>
             </button>
+            </div>
         </div>
     </header>
 
@@ -725,7 +764,6 @@
             <h2>Nos Délices en Commande</h2>
             <p style="color: var(--text-sub);">Faites votre choix parmi nos catégories spécialisées</p>
         </div>
-        <div class="closed-banner" id="closed-banner" hidden></div>
 
         <div class="category-tabs" id="category-tabs">
             <button class="tab-btn active" onclick="filterMenu('all', this)">Tous les plats</button>
@@ -838,6 +876,54 @@
         </div>
     </div>
 
+    <!-- CONNEXION / CRÉATION DE COMPTE -->
+    <div class="auth-overlay" id="auth-overlay" onclick="if(event.target===this)closeAuth()">
+        <div class="auth-box" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+            <button class="auth-close" onclick="closeAuth()" aria-label="Fermer">&times;</button>
+            <h3 id="auth-title">Mon compte SWIPPS</h3>
+            <p class="auth-sub" id="auth-sub">Connectez-vous pour commander et suivre vos commandes.</p>
+            <div class="auth-tabs">
+                <button id="tab-login" onclick="setAuthMode('login')">Connexion</button>
+                <button id="tab-signup" onclick="setAuthMode('signup')">Créer un compte</button>
+            </div>
+            <div class="auth-form">
+                <input id="au-name" type="text" placeholder="Votre nom complet" autocomplete="name">
+                <input id="au-phone" type="tel" placeholder="Votre téléphone" autocomplete="tel">
+                <input id="au-address" type="text" placeholder="Adresse de livraison (facultatif)" autocomplete="street-address">
+                <input id="au-pass" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+                <div class="auth-err" id="au-err" role="alert"></div>
+                <button class="checkout-btn" id="au-submit" onclick="submitAuth()">Se connecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ESPACE CLIENT -->
+    <div class="auth-overlay" id="space-overlay" onclick="if(event.target===this)closeSpace()">
+        <div class="auth-box space-box" role="dialog" aria-modal="true" aria-labelledby="sp-hello">
+            <button class="auth-close" onclick="closeSpace()" aria-label="Fermer">&times;</button>
+            <h3 id="sp-hello">Bonjour</h3>
+            <p class="auth-sub" id="sp-phone"></p>
+            <div class="auth-tabs">
+                <button id="sp-tab-orders" onclick="setSpaceTab('orders')">Mes commandes</button>
+                <button id="sp-tab-profile" onclick="setSpaceTab('profile')">Mon profil</button>
+            </div>
+            <div id="sp-orders-pane">
+                <div class="sp-stats" id="sp-stats"></div>
+                <div id="sp-orders"></div>
+            </div>
+            <div id="sp-profile-pane" style="display:none">
+                <div class="auth-form">
+                    <label>Nom<input id="pf-name" type="text" autocomplete="name"></label>
+                    <label>Téléphone (identifiant de connexion)<input id="pf-phone" type="tel" disabled></label>
+                    <label>Adresse de livraison<input id="pf-address" type="text" autocomplete="street-address"></label>
+                    <div class="auth-err" id="pf-msg" role="status"></div>
+                    <button class="checkout-btn" onclick="saveProfile()">Enregistrer</button>
+                    <button class="checkout-btn auth-ghost" onclick="logout()">Se déconnecter</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer>
         <p>&copy; 2026 SWIPPS Food. Tous droits réservés. Livraison rapide & sécurisée.</p>
@@ -914,59 +1000,17 @@
             db.collection('categories').orderBy('ordre').onSnapshot(snap => {
                 allCats = snap.docs.map(d => ({ id: d.id, nom: d.data().nom })); refreshMenu();
             }, err => console.error('Catégories Firebase :', err));
-            // Message d'information et horaires, modifiables depuis Paramètres de l'application
-            db.collection('reglages').doc('commandes').onSnapshot(doc => {
-                regl = Object.assign({}, REGL_DEF, doc.exists ? doc.data() : {});
-                reglLoaded = true; applyClosed();
-                if (pageLoaded) showWelcome();
-            }, err => { console.error('Réglages Firebase :', err); reglLoaded = true; applyClosed(); });
         }
 
         let cart = [];
 
         // 1. FONCTIONS POUR LA NOUVELLE POP-UP MODERNE
         // Message d'information affiché à chaque ouverture du site
-        const REGL_DEF = {
-            afficherMessage: true,
-            messageTitre: 'Commandes avant 13h',
-            messageTexte: "Les commandes doivent être passées avant 13h00.\n\nPour être livré à l'heure souhaitée, nous vous conseillons de commander 3 heures à l'avance.",
-            commandesOuvertes: true, fermetureAuto: true, heureLimite: '13:00',
-            messageFerme: 'Les commandes ne sont plus disponibles pour le moment. Merci de revenir plus tard.'
-        };
-        let regl = Object.assign({}, REGL_DEF), reglLoaded = false, pageLoaded = false, welcomed = false;
-
-        function nowBzv() {
-            const parts = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Brazzaville', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
-            const g = t => parseInt(parts.find(x => x.type === t).value, 10);
-            return (g('hour') % 24) * 60 + g('minute');
-        }
-        function limitMin(h) { const a = String(h || '13:00').split(':').map(Number); return (a[0] || 0) * 60 + (a[1] || 0); }
-        function ordersClosed() {
-            return regl.commandesOuvertes === false || (regl.fermetureAuto !== false && nowBzv() >= limitMin(regl.heureLimite));
-        }
-        function showClosedModal() { showModal('Commandes indisponibles', regl.messageFerme || REGL_DEF.messageFerme, 'warning'); }
-        function applyClosed() {
-            const closed = ordersClosed();
-            document.body.classList.toggle('orders-closed', closed);
-            const b = document.getElementById('closed-banner');
-            b.hidden = !closed;
-            b.textContent = closed ? (regl.messageFerme || REGL_DEF.messageFerme) : '';
-        }
-        setInterval(applyClosed, 30000);
-
-        // Message affiché à l'ouverture du site (une seule fois), modifiable dans l'application
-        function showWelcome() {
-            if (welcomed) return; welcomed = true;
-            if (ordersClosed()) { showClosedModal(); return; }
-            if (regl.afficherMessage !== false && (regl.messageTitre || regl.messageTexte)) {
-                showModal(regl.messageTitre || 'Information', regl.messageTexte || '', 'warning');
-            }
-        }
-        window.addEventListener('load', () => {
-            pageLoaded = true; applyClosed();
-            // On attend brièvement les réglages en ligne ; sinon on utilise le message par défaut
-            setTimeout(showWelcome, reglLoaded || !firebaseReady ? 500 : 2000);
-        });
+        window.addEventListener('load', () => setTimeout(() => showModal(
+            'Commandes avant 13h',
+            "Les commandes doivent être passées avant 13h00.\n\nPour être livré à l'heure souhaitée, nous vous conseillons de commander 3 heures à l'avance.",
+            'warning'
+        ), 500));
 
         function showModal(title, message, type = 'success') {
             const overlay = document.getElementById('custom-modal-overlay');
@@ -994,7 +1038,6 @@
 
         // 2. GESTION DU PANIER
         function addToCart(title, price) {
-            if (ordersClosed()) { applyClosed(); showClosedModal(); return; }
             cart.push({ title, price });
             updateCartUI();
             openCart();
@@ -1074,9 +1117,14 @@
 
         // 5. VALIDATION DU PANIER → ENVOI DE LA COMMANDE À FIREBASE
         async function processCheckout() {
-            if (ordersClosed()) { applyClosed(); closeCart(); showClosedModal(); return; }
             if (cart.length === 0) {
                 showModal('Panier Vide', 'Veuillez ajouter au moins un plat délicieux avant de valider votre commande.', 'warning');
+                return;
+            }
+
+            if (!currentUser) {
+                closeCart();
+                openAuth('signup', 'Créez un compte (ou connectez-vous) pour valider votre commande.', true);
                 return;
             }
 
@@ -1120,6 +1168,7 @@
                 devise: 'FCFA',
                 statut: 'nouvelle',
                 source: 'site-web',
+                clientId: currentUser.uid,
                 creeLe: firebase.firestore.FieldValue.serverTimestamp(),
                 creeLeLocal: new Date().toISOString()
             };
@@ -1135,7 +1184,7 @@
                 showModal('Commande Transmise !', 'Votre commande ' + order.numero + ' a été envoyée avec succès. Notre équipe de livraison vous contactera dans un instant.', 'success');
                 cart = [];
                 updateCartUI();
-                nameEl.value = ''; phoneEl.value = ''; addrEl.value = '';
+                fillOrderForm(true);
             } catch (err) {
                 console.error('Erreur Firebase :', err);
                 showModal('Envoi impossible', "Votre commande n'a pas pu être envoyée. Vérifiez votre connexion et réessayez.", 'warning');
@@ -1144,6 +1193,191 @@
                 btn.innerText = label;
             }
         }
+    </script>
+
+    <script>
+    // ==========================================================================
+    //  COMPTES CLIENTS (Firebase Authentication) + ESPACE « MES COMMANDES »
+    //  Identifiant = numéro de téléphone (converti en adresse interne @swipps.app)
+    // ==========================================================================
+    let auth = null, currentUser = null, profile = null, myOrders = [];
+    let unsubProfile = null, unsubOrders = null, authMode = 'login', authForCheckout = false, spaceTab = 'orders';
+    const el = id => document.getElementById(id);
+    const CLIENTS_COLLECTION = 'clients';
+    const SW_STATUS = {
+        nouvelle:       { label: 'Reçue',           color: '#ff4757' },
+        en_preparation: { label: 'En préparation',  color: '#ffa502' },
+        en_livraison:   { label: 'En livraison',    color: '#54a0ff' },
+        livree:         { label: 'Livrée',          color: '#2ed573' },
+        annulee:        { label: 'Annulée',         color: '#94a3b8' }
+    };
+    const phoneDigits = v => String(v || '').replace(/\D/g, '');
+    const phoneEmail = v => 'p' + phoneDigits(v) + '@swipps.app';
+    const fmtF = n => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
+    const myName = () => (profile && profile.nom) || (currentUser && currentUser.displayName) || 'Mon compte';
+
+    function updateAcctBtn() {
+        el('acct-label').textContent = currentUser ? myName().split(' ')[0] : 'Connexion';
+        el('acct-btn').classList.toggle('on', !!currentUser);
+    }
+    function onAcctClick() { currentUser ? openSpace() : openAuth('login'); }
+
+    // ----- Fenêtre de connexion / création -----
+    function openAuth(mode, notice, forCheckout) {
+        authForCheckout = !!forCheckout;
+        setAuthMode(mode || 'login');
+        if (notice) el('auth-sub').textContent = notice;
+        el('au-err').textContent = '';
+        el('auth-overlay').classList.add('active');
+    }
+    function closeAuth() { el('auth-overlay').classList.remove('active'); }
+    function setAuthMode(mode) {
+        authMode = mode;
+        const signup = mode === 'signup';
+        el('tab-login').classList.toggle('active', !signup);
+        el('tab-signup').classList.toggle('active', signup);
+        el('au-name').style.display = signup ? '' : 'none';
+        el('au-address').style.display = signup ? '' : 'none';
+        el('au-pass').autocomplete = signup ? 'new-password' : 'current-password';
+        el('au-submit').textContent = signup ? 'Créer mon compte' : 'Se connecter';
+        el('auth-sub').textContent = signup ? 'Créez votre compte pour commander et suivre vos commandes.' : 'Connectez-vous pour commander et suivre vos commandes.';
+        el('au-err').textContent = '';
+    }
+    function authError(err) {
+        const c = err && err.code;
+        if (c === 'auth/email-already-in-use') return 'Ce numéro a déjà un compte. Passez sur « Connexion ».';
+        if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found' || c === 'auth/invalid-login-credentials') return 'Numéro ou mot de passe incorrect.';
+        if (c === 'auth/weak-password') return 'Mot de passe trop court (6 caractères minimum).';
+        if (c === 'auth/too-many-requests') return 'Trop de tentatives. Patientez quelques minutes puis réessayez.';
+        if (c === 'auth/network-request-failed') return 'Connexion internet indisponible. Réessayez.';
+        if (c === 'auth/operation-not-allowed' || c === 'auth/configuration-not-found') return "La connexion par compte n'est pas encore activée dans Firebase (Authentication > Méthode de connexion > E-mail/Mot de passe).";
+        return 'Une erreur est survenue. Réessayez.';
+    }
+    async function submitAuth() {
+        if (!firebaseReady || !auth) { el('au-err').textContent = "Firebase n'est pas configuré."; return; }
+        const signup = authMode === 'signup';
+        const nom = el('au-name').value.trim(), tel = el('au-phone').value.trim(), adr = el('au-address').value.trim(), pass = el('au-pass').value;
+        const bad = [];
+        if (signup && nom.length < 2) bad.push('au-name');
+        if (phoneDigits(tel).length < 8) bad.push('au-phone');
+        if (pass.length < 6) bad.push('au-pass');
+        ['au-name', 'au-phone', 'au-pass'].forEach(id => el(id).classList.toggle('invalid', bad.includes(id)));
+        if (bad.length) { el('au-err').textContent = 'Vérifiez les champs en rouge (téléphone valide, mot de passe de 6 caractères minimum).'; return; }
+        const btn = el('au-submit'), label = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Patientez...'; el('au-err').textContent = '';
+        try {
+            if (signup) {
+                const cred = await auth.createUserWithEmailAndPassword(phoneEmail(tel), pass);
+                try { await cred.user.updateProfile({ displayName: nom }); } catch (e) {}
+                try {
+                    await db.collection(CLIENTS_COLLECTION).doc(cred.user.uid).set({
+                        nom: nom, telephone: tel, adresse: adr,
+                        creeLe: firebase.firestore.FieldValue.serverTimestamp(),
+                        creeLeLocal: new Date().toISOString()
+                    });
+                } catch (e) { console.error('Profil client :', e); }
+            } else {
+                await auth.signInWithEmailAndPassword(phoneEmail(tel), pass);
+            }
+            el('au-pass').value = '';
+            closeAuth();
+            if (authForCheckout) { authForCheckout = false; openCart(); }
+            else showModal(signup ? 'Compte créé !' : 'Bienvenue !', signup ? 'Votre compte est prêt. Retrouvez vos commandes dans votre espace.' : 'Vous êtes connecté.', 'success');
+        } catch (err) {
+            console.error('Auth :', err);
+            el('au-err').textContent = authError(err);
+        }
+        btn.disabled = false; btn.textContent = label;
+    }
+    ['au-name', 'au-phone', 'au-address', 'au-pass'].forEach(id => el(id).addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); }));
+
+    // ----- Espace client -----
+    function openSpace() { setSpaceTab('orders'); renderSpaceHead(); renderProfile(); renderOrders(); el('space-overlay').classList.add('active'); }
+    function closeSpace() { el('space-overlay').classList.remove('active'); }
+    function setSpaceTab(t) {
+        spaceTab = t;
+        el('sp-tab-orders').classList.toggle('active', t === 'orders');
+        el('sp-tab-profile').classList.toggle('active', t === 'profile');
+        el('sp-orders-pane').style.display = t === 'orders' ? '' : 'none';
+        el('sp-profile-pane').style.display = t === 'profile' ? '' : 'none';
+    }
+    function renderSpaceHead() {
+        el('sp-hello').textContent = currentUser ? 'Bonjour ' + myName().split(' ')[0] + ' 👋' : 'Bonjour';
+        el('sp-phone').textContent = (profile && profile.telephone) || '';
+    }
+    function renderOrders() {
+        if (!el('sp-orders')) return;
+        const valid = myOrders.filter(o => o.statut !== 'annulee');
+        el('sp-tab-orders').textContent = 'Mes commandes' + (myOrders.length ? ' (' + myOrders.length + ')' : '');
+        el('sp-stats').innerHTML =
+            '<div class="sp-stat"><span>Commandes</span><b>' + valid.length + '</b></div>' +
+            '<div class="sp-stat"><span>Total dépensé</span><b>' + fmtF(valid.reduce((s, o) => s + (o.total || 0), 0)) + '</b></div>';
+        if (!myOrders.length) {
+            el('sp-orders').innerHTML = '<div class="sp-empty"><b>Aucune commande pour le moment</b>Vos commandes apparaîtront ici dès que vous aurez validé votre premier panier.</div>';
+            return;
+        }
+        el('sp-orders').innerHTML = myOrders.map(o => {
+            const st = SW_STATUS[o.statut] || SW_STATUS.nouvelle;
+            const d = new Date(o.creeLeLocal);
+            const when = isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            const items = (o.articles || []).map(a => '<li><span>' + escH(a.quantite) + ' × ' + escH(a.titre) + '</span><span>' + fmtF((a.prix || 0) * (a.quantite || 1)) + '</span></li>').join('');
+            return '<article class="sp-order" style="--c:' + st.color + '">' +
+                '<div class="sp-top"><div><b>' + escH(o.numero || '') + '</b><small>' + escH(when) + '</small></div><span class="sp-badge">' + st.label + '</span></div>' +
+                '<ul class="sp-items">' + items + '</ul>' +
+                '<div class="sp-total"><span>Total</span><b>' + fmtF(o.total) + '</b></div></article>';
+        }).join('');
+    }
+    function renderProfile() {
+        if (!currentUser || document.activeElement === el('pf-name') || document.activeElement === el('pf-address')) return;
+        el('pf-name').value = myName() === 'Mon compte' ? '' : myName();
+        el('pf-phone').value = (profile && profile.telephone) || '';
+        el('pf-address').value = (profile && profile.adresse) || '';
+    }
+    async function saveProfile() {
+        if (!currentUser) return;
+        const nom = el('pf-name').value.trim(), adr = el('pf-address').value.trim(), msg = el('pf-msg');
+        if (nom.length < 2) { msg.className = 'auth-err'; msg.textContent = 'Saisissez votre nom.'; return; }
+        try {
+            await db.collection(CLIENTS_COLLECTION).doc(currentUser.uid).set({ nom: nom, adresse: adr }, { merge: true });
+            try { await currentUser.updateProfile({ displayName: nom }); } catch (e) {}
+            msg.className = 'auth-ok'; msg.textContent = 'Profil enregistré ✓';
+            fillOrderForm(true);
+        } catch (err) { console.error(err); msg.className = 'auth-err'; msg.textContent = "Enregistrement impossible. Réessayez."; }
+    }
+    function logout() {
+        if (!auth) return;
+        auth.signOut().then(() => { closeSpace(); ['cust-name', 'cust-phone', 'cust-address'].forEach(id => el(id).value = ''); });
+    }
+
+    // Préremplit le formulaire du panier avec les infos du compte
+    function fillOrderForm(force) {
+        if (!currentUser) return;
+        const map = { 'cust-name': (profile && profile.nom) || currentUser.displayName || '', 'cust-phone': (profile && profile.telephone) || '', 'cust-address': (profile && profile.adresse) || '' };
+        Object.keys(map).forEach(id => { const i = el(id); if (i && (force || !i.value.trim())) i.value = map[id]; });
+    }
+
+    // ----- Suivi de la session -----
+    if (firebaseReady) {
+        auth = firebase.auth();
+        auth.onAuthStateChanged(user => {
+            currentUser = user; profile = null; myOrders = [];
+            if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+            if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+            if (user) {
+                unsubProfile = db.collection(CLIENTS_COLLECTION).doc(user.uid).onSnapshot(d => {
+                    profile = d.exists ? d.data() : null;
+                    updateAcctBtn(); fillOrderForm(); renderSpaceHead(); renderProfile();
+                }, e => console.error('Profil :', e));
+                unsubOrders = db.collection(ORDERS_COLLECTION).where('clientId', '==', user.uid).onSnapshot(snap => {
+                    myOrders = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => String(b.creeLeLocal).localeCompare(String(a.creeLeLocal)));
+                    renderOrders();
+                }, e => console.error('Mes commandes :', e));
+            }
+            updateAcctBtn(); renderSpaceHead(); renderOrders();
+        });
+    }
+    setAuthMode('login');
     </script>
 </body>
 </html>
