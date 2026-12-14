@@ -766,77 +766,10 @@
             <p style="color: var(--text-sub);">Faites votre choix parmi nos catégories spécialisées</p>
         </div>
 
-        <div class="category-tabs" id="category-tabs">
-            <button class="tab-btn active" onclick="filterMenu('all', this)">Tous les plats</button>
-            <button class="tab-btn" onclick="filterMenu('burger', this)">Burgers</button>
-            <button class="tab-btn" onclick="filterMenu('pizza', this)">Pizzas</button>
-            <button class="tab-btn" onclick="filterMenu('boisson', this)">Boissons & Desserts</button>
-        </div>
+        <div class="category-tabs" id="category-tabs"></div>
 
         <div class="dishes-grid" id="dishes-container">
-            <!-- PLAT 1 -->
-            <div class="dish-card" data-category="burger">
-                <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Burger">
-                <div class="dish-info">
-                    <h3 class="dish-title">Burger Swipps Signature</h3>
-                    <p class="dish-desc">Double steak pur bœuf, cheddar fondu, sauce spéciale maison et frites croustillantes.</p>
-                    <div class="dish-footer">
-                        <span class="dish-price">4 500 FCFA</span>
-                        <button class="add-cart-btn" onclick="addToCart('Burger Swipps Signature', 4500)">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            Ajouter
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PLAT 2 -->
-            <div class="dish-card" data-category="pizza">
-                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Pizza">
-                <div class="dish-info">
-                    <h3 class="dish-title">Pizza Reines 4 Fromages</h3>
-                    <p class="dish-desc">Base crème fraîche, Mozzarella, Gorgonzola, Parmigiano et Chèvre miel.</p>
-                    <div class="dish-footer">
-                        <span class="dish-price">6 500 FCFA</span>
-                        <button class="add-cart-btn" onclick="addToCart('Pizza 4 Fromages', 6500)">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            Ajouter
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PLAT 3 -->
-            <div class="dish-card" data-category="burger">
-                <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Chicken Burger">
-                <div class="dish-info">
-                    <h3 class="dish-title">Crispy Chicken Swipps</h3>
-                    <p class="dish-desc">Poulet pané ultra croustillant, salade fraîche, mayonnaise fumée.</p>
-                    <div class="dish-footer">
-                        <span class="dish-price">4 000 FCFA</span>
-                        <button class="add-cart-btn" onclick="addToCart('Crispy Chicken Swipps', 4000)">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            Ajouter
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- PLAT 4 -->
-            <div class="dish-card" data-category="boisson">
-                <img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80" class="dish-img" alt="Cocktail">
-                <div class="dish-info">
-                    <h3 class="dish-title">Cocktail Tropical Exotic</h3>
-                    <p class="dish-desc">Jus de fruits frais pressés : Ananas, Fruit de la passion, Mangue et Menthe.</p>
-                    <div class="dish-footer">
-                        <span class="dish-price">2 000 FCFA</span>
-                        <button class="add-cart-btn" onclick="addToCart('Cocktail Tropical Exotic', 2000)">
-                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                            Ajouter
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <p id="menu-loading" style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:40px 0">Chargement du menu...</p>
         </div>
     </section>
 
@@ -951,11 +884,11 @@
         const PLATS_COLLECTION = "plats"; // menu géré depuis l'onglet Paramètres de l'application
         let currentCat = 'all';
         const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-        let allPlats = [], allCats = [];
+        let allPlats = [], allCats = [], menuLoaded = false;
         const DEFAULT_CATS = [{id:'burger',nom:'Burgers'},{id:'pizza',nom:'Pizzas'},{id:'boisson',nom:'Boissons & Desserts'}];
         // Onglets de catégories + plats : seules les catégories contenant des plats disponibles sont affichées
         function refreshMenu() {
-            if (!allPlats.length) return; // collection vide : le menu d'origine du HTML reste affiché
+            if (!menuLoaded) return; // on attend la réponse de Firebase : aucun plat par défaut
             const active = allPlats.filter(p => p.actif !== false);
             const known = (allCats.length ? allCats : DEFAULT_CATS).slice();
             active.forEach(p => { if (!known.some(c => c.id === p.categorie)) known.push({ id: p.categorie, nom: p.categorie }); });
@@ -1038,10 +971,14 @@
             firebase.initializeApp(firebaseConfig);
             db = firebase.firestore();
             db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
-            // Menu en temps réel : tant que la collection est vide, le menu d'origine du HTML reste affiché
+            // Menu en temps réel : affiché uniquement depuis Firebase
             db.collection(PLATS_COLLECTION).orderBy('ordre').onSnapshot(snap => {
-                allPlats = snap.docs.map(d => d.data()); refreshMenu();
-            }, err => console.error('Menu Firebase :', err));
+                allPlats = snap.docs.map(d => d.data()); menuLoaded = true; refreshMenu();
+            }, err => {
+                console.error('Menu Firebase :', err);
+                const l = document.getElementById('menu-loading');
+                if (l) l.textContent = "Le menu n'a pas pu être chargé. Vérifiez votre connexion et rechargez la page.";
+            });
             db.collection('categories').orderBy('ordre').onSnapshot(snap => {
                 allCats = snap.docs.map(d => ({ id: d.id, nom: d.data().nom })); refreshMenu();
             }, err => console.error('Catégories Firebase :', err));
